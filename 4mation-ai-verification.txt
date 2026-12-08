@@ -1,0 +1,34 @@
+reply 19 horizon 9 nodes 777 win 0 cutoff 0
+reply 19 horizon 11 nodes 2770 win 0 cutoff 0
+reply 19 horizon 13 nodes 8352 win 0 cutoff 0
+reply 19 horizon 15 nodes 24420 win 0 cutoff 0
+reply 19 horizon 17 nodes 70227 win 0 cutoff 0
+reply 19 horizon 19 nodes 212292 win 0 cutoff 0
+reply 19 horizon 21 nodes 534125 win 0 cutoff 0
+reply 19 horizon 23 nodes 1202116 win 0 cutoff 0
+reply 19 horizon 25 nodes 2860437 win 0 cutoff 0
+reply 19 horizon 27 nodes 6252281 win 0 cutoff 0
+reply 19 horizon 29 nodes 2762541 win 1 cutoff 0
+strategy 22161
+reply 18 horizon 9 nodes 701 win 0 cutoff 0
+reply 18 horizon 11 nodes 2533 win 0 cutoff 0
+reply 18 horizon 13 nodes 7072 win 0 cutoff 0
+reply 18 horizon 15 nodes 20845 win 0 cutoff 0
+reply 18 horizon 17 nodes 56379 win 0 cutoff 0
+reply 18 horizon 19 nodes 185406 win 0 cutoff 0
+reply 18 horizon 21 nodes 477520 win 0 cutoff 0
+reply 18 horizon 23 nodes 1174472 win 0 cutoff 0
+reply 18 horizon 25 nodes 3016478 win 0 cutoff 0
+reply 18 horizon 27 nodes 451077 win 1 cutoff 0
+strategy 30326
+reply 17 max total plies 29 cache CacheInfo(hits=245, misses=102860, maxsize=None, currsize=102860)
+reply 16 max total plies 27 cache CacheInfo(hits=393, misses=139043, maxsize=None, currsize=139043)
+strategy entries 30326 used 30326
+1000 actual JS engine games, all AI wins; max sampled plies 27
+Reproduce:
+g++ -O3 -std=c++20 4mation-compact-strategy.cpp -o compact
+./compact 7 200000000 > 4mation-winning-strategy.json
+python 4mation-verify-strategy.py
+node 4mation-test-ai.cjs
+The HTML is standalone; it embeds the same JS and strategy table. First move D4.
+No moves outside the proved rules are permitted. The strategy is verified to never reach an ambiguous no-move state.

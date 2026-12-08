@@ -1,0 +1,317 @@
+4Mation computational weak solution, 2026-12-08 (KST)
+Official sources:
+https://www.piatnik.com/uploads/media/default/0001/07/f7e0dba8f16bd476f45506342b6fc0f17f225898.pdf
+https://www.spieletest.at/gesellschaftsspiel/6512/4mation
+Rules: 7x7, 24 cubes per side; adjacent to last opponent cube (8-neighborhood); if blocked, adjacent to any opponent cube. Four contiguous horizontal/vertical/diagonal cubes win. Reduced boards retain four-to-win; floor(n*n/2) cubes per side.
+Official rule does not explicitly cover a player with no legal move even after fallback while empty cells remain. Conservative solver treats such states as unknown unless both players' lines are blocked. Independent verifier treats them as failure to establish P1 victory. Thus central-win proof does not rely on awarding a win in such states.
+4x4: draw (all 3 first-move orbits), verified by reference array solver and conservative threshold solver.
+5x5: first player wins by C3; independent verifier confirms both reply orbits.
+6x6: first player wins by C3 (one of four middle cells); conservative threshold solver confirms.
+7x7: first player wins by D4, conservative direct-map threshold solver and independent padded-row bitboard verification confirm.
+No claim that D4 is the only winning opening or that all game states are solved.
+Bounds: -1 loss, 0 draw, +1 win, from first player's perspective. [-1,1] unresolved.
+Nodes count recursive calls including transposition hits, not distinct positions. cutoff=1 indicates budget exhaustion. Depth includes initial move; 49 is a safe bound on official 48 placements.
+All TT lookups compare exact occupancy and last-move keys, not just hashes.
+Reproduction:
+g++ -O3 -std=c++20 4mation-solver.cpp -o solver
+./solver 4 17 10000000
+./solver 5 25 30000000 25
+./solver 6 37 30000000 37
+g++ -O3 -std=c++20 4mation-conservative.cpp -o conservative
+./conservative 4 17 10000000 17
+./conservative 5 25 30000000 25
+./conservative 6 37 30000000 37
+g++ -O3 -std=c++20 4mation-fast.cpp -o fast
+./fast 7 49 100000000 49 D4
+g++ -O3 -std=c++20 4mation-independent.cpp -o independent
+./independent 7 200000000
+g++ -O3 -std=c++17 4mation-reference.cpp -o reference
+./reference
+The independent program is for odd board central openings, and verifies both reply orbits.
+The log below predates a cosmetic change: the fast solver now labels selected-opening bounds separately from root bounds when selected opening is unresolved.
+No explicit standalone strategy certificate was exported; reproducible solver runs and independent verification are supplied.
+
+RAW LOGS:
+
+=== four.log ===
+board 4 cap 8 lines 10
+depth 3 opening A1 bounds -1 1 nodes 4 tt 1 cutoff 0 sec 7.021e-06
+depth 3 opening A2 bounds -1 1 nodes 6 tt 2 cutoff 0 sec 1.802e-06
+depth 3 opening B2 bounds -1 1 nodes 9 tt 3 cutoff 0 sec 1.823e-06
+ROOT depth 3 bounds -1 1
+depth 5 opening A1 bounds -1 1 nodes 94 tt 21 cutoff 0 sec 1.4491e-05
+depth 5 opening A2 bounds -1 1 nodes 139 tt 50 cutoff 0 sec 2.086e-05
+depth 5 opening B2 bounds -1 1 nodes 196 tt 97 cutoff 0 sec 2.4796e-05
+ROOT depth 5 bounds -1 1
+depth 7 opening A1 bounds -1 1 nodes 1502 tt 476 cutoff 0 sec 0.000233873
+depth 7 opening A2 bounds -1 1 nodes 1923 tt 991 cutoff 0 sec 0.00024527
+depth 7 opening B2 bounds -1 1 nodes 1901 tt 1543 cutoff 0 sec 0.000246782
+ROOT depth 7 bounds -1 1
+depth 9 opening A1 bounds -1 1 nodes 13310 tt 5588 cutoff 0 sec 0.00193498
+depth 9 opening A2 bounds -1 1 nodes 15260 tt 10290 cutoff 0 sec 0.00236842
+depth 9 opening B2 bounds -1 1 nodes 12174 tt 14211 cutoff 0 sec 0.00161402
+ROOT depth 9 bounds -1 1
+depth 11 opening A1 bounds -1 1 nodes 70664 tt 37925 cutoff 0 sec 0.0113938
+depth 11 opening A2 bounds -1 1 nodes 72828 tt 62292 cutoff 0 sec 0.0117743
+depth 11 opening B2 bounds -1 1 nodes 46627 tt 78406 cutoff 0 sec 0.00783685
+ROOT depth 11 bounds -1 1
+depth 13 opening A1 bounds -1 0 nodes 196436 tt 146190 cutoff 0 sec 0.0414747
+depth 13 opening A2 bounds -1 0 nodes 186075 tt 208420 cutoff 0 sec 0.0546299
+depth 13 opening B2 bounds -1 0 nodes 87621 tt 237321 cutoff 0 sec 0.0295824
+ROOT depth 13 bounds -1 0
+depth 15 opening A1 bounds 0 0 nodes 247055 tt 309082 cutoff 0 sec 0.0853158
+depth 15 opening A2 bounds 0 0 nodes 236307 tt 373062 cutoff 0 sec 0.106923
+depth 15 opening B2 bounds 0 0 nodes 102687 tt 399198 cutoff 0 sec 0.0291582
+ROOT depth 15 bounds 0 0
+
+=== four-proof.log ===
+board 4 cap 8 lines 10
+depth 3 opening A1 bounds -1 1 nodes 8 tt 2 cutoff 0 sec 8.672e-06
+depth 3 opening A2 bounds -1 1 nodes 12 tt 4 cutoff 0 sec 2.293e-06
+depth 3 opening B2 bounds -1 1 nodes 18 tt 6 cutoff 0 sec 2.613e-06
+ROOT depth 3 bounds -1 1
+depth 5 opening A1 bounds -1 1 nodes 188 tt 42 cutoff 0 sec 2.6499e-05
+depth 5 opening A2 bounds -1 1 nodes 278 tt 100 cutoff 0 sec 3.4651e-05
+depth 5 opening B2 bounds -1 1 nodes 392 tt 194 cutoff 0 sec 4.4085e-05
+ROOT depth 5 bounds -1 1
+depth 7 opening A1 bounds -1 1 nodes 3004 tt 952 cutoff 0 sec 0.000380579
+depth 7 opening A2 bounds -1 1 nodes 3846 tt 1982 cutoff 0 sec 0.000451734
+depth 7 opening B2 bounds -1 1 nodes 3802 tt 3086 cutoff 0 sec 0.000454978
+ROOT depth 7 bounds -1 1
+depth 9 opening A1 bounds -1 1 nodes 25910 tt 11004 cutoff 0 sec 0.00341358
+depth 9 opening A2 bounds -1 1 nodes 30136 tt 20342 cutoff 0 sec 0.00492331
+depth 9 opening B2 bounds -1 1 nodes 24095 tt 28136 cutoff 0 sec 0.00381455
+ROOT depth 9 bounds -1 1
+depth 11 opening A1 bounds -1 1 nodes 115827 tt 68212 cutoff 0 sec 0.02327
+depth 11 opening A2 bounds -1 1 nodes 125400 tt 111515 cutoff 0 sec 0.0300886
+depth 11 opening B2 bounds -1 1 nodes 83024 tt 141025 cutoff 0 sec 0.02302
+ROOT depth 11 bounds -1 1
+depth 13 opening A1 bounds 0 0 nodes 14790 tt 146343 cutoff 0 sec 0.00769643
+depth 13 opening A2 bounds 0 0 nodes 17876 tt 152796 cutoff 0 sec 0.00572039
+depth 13 opening B2 bounds 0 0 nodes 6371 tt 155035 cutoff 0 sec 0.0018197
+ROOT depth 13 bounds 0 0
+
+=== reference.log ===
+0 result 0 calls 597625 memo 335807 no-legal-before-full 172
+4 result 0 calls 1128795 memo 627317 no-legal-before-full 488
+5 result 0 calls 1380595 memo 766268 no-legal-before-full 610
+
+=== four-conservative.log ===
+board 4 cap 8 lines 10
+depth 17 opening B2 bounds 0 0 nodes 2837 tt 2343 cutoff 0 sec 0.00060133
+depth 17 opening A2 bounds 0 0 nodes 2820 tt 4570 cutoff 0 sec 0.00049185
+depth 17 opening A1 bounds 0 0 nodes 2314 tt 6416 cutoff 0 sec 0.000557367
+ROOT depth 17 bounds 0 0
+
+=== five-full.log ===
+board 5 cap 12 lines 28
+depth 25 opening A1 bounds 0 0 nodes 78980 tt 64243 cutoff 0 sec 0.0215197
+depth 25 opening A2 bounds 0 0 nodes 97567 tt 141698 cutoff 0 sec 0.0315852
+depth 25 opening B2 bounds 0 0 nodes 59549 tt 188851 cutoff 0 sec 0.0292801
+depth 25 opening A3 bounds 0 0 nodes 101550 tt 271587 cutoff 0 sec 0.0408696
+depth 25 opening B3 bounds 0 0 nodes 58277 tt 318555 cutoff 0 sec 0.0286204
+depth 25 opening C3 bounds 1 1 nodes 409442 tt 642559 cutoff 0 sec 0.220073
+ROOT FIRST WIN
+
+=== five-conservative.log ===
+board 5 cap 12 lines 28
+depth 25 opening C3 bounds 1 1 nodes 416492 tt 329673 cutoff 0 sec 0.153271
+ROOT FIRST WIN
+
+=== five-independent.log ===
+5 center reply C2 first win 1 cutoff 0 nodes 98657 sec 0.0259314
+5 center reply B2 first win 1 cutoff 0 nodes 10139 sec 0.00227638
+CENTER WIN VERIFIED
+
+=== six-full.log ===
+board 6 cap 18 lines 54
+depth 37 opening A1 bounds 0 0 nodes 8081833 tt 4000000 cutoff 0 sec 5.07035
+depth 37 opening A2 bounds 0 0 nodes 13783224 tt 4000000 cutoff 0 sec 5.33077
+depth 37 opening B2 bounds 0 0 nodes 11924549 tt 4000000 cutoff 0 sec 4.57942
+depth 37 opening A3 bounds 0 0 nodes 11296041 tt 4000000 cutoff 0 sec 4.62716
+depth 37 opening B3 bounds 0 0 nodes 10324337 tt 4000000 cutoff 0 sec 4.00833
+depth 37 opening C3 bounds 1 1 nodes 6496444 tt 4000000 cutoff 0 sec 2.54247
+ROOT FIRST WIN
+
+=== six-conservative.log ===
+board 6 cap 18 lines 54
+depth 37 opening C3 bounds 1 1 nodes 4189831 tt 3323302 cutoff 0 sec 3.47393
+ROOT FIRST WIN
+
+=== seven-proof.log ===
+board 7 cap 24 lines 88
+depth 3 opening A1 bounds -1 1 nodes 8 tt 2 cutoff 0 sec 9.003e-06
+depth 3 opening A2 bounds -1 1 nodes 12 tt 4 cutoff 0 sec 3.926e-06
+depth 3 opening B2 bounds -1 1 nodes 18 tt 6 cutoff 0 sec 5.338e-06
+depth 3 opening A3 bounds -1 1 nodes 12 tt 8 cutoff 0 sec 1.3701e-05
+depth 3 opening B3 bounds -1 1 nodes 18 tt 10 cutoff 0 sec 5.278e-06
+depth 3 opening C3 bounds -1 1 nodes 18 tt 12 cutoff 0 sec 6.57e-06
+depth 3 opening A4 bounds -1 1 nodes 12 tt 14 cutoff 0 sec 4.056e-06
+depth 3 opening B4 bounds -1 1 nodes 18 tt 16 cutoff 0 sec 5.408e-06
+depth 3 opening C4 bounds -1 1 nodes 18 tt 18 cutoff 0 sec 6.55e-06
+depth 3 opening D4 bounds -1 1 nodes 18 tt 20 cutoff 0 sec 6.62e-06
+ROOT depth 3 bounds -1 1
+depth 5 opening A1 bounds -1 1 nodes 188 tt 56 cutoff 0 sec 5.3008e-05
+depth 5 opening A2 bounds -1 1 nodes 304 tt 114 cutoff 0 sec 0.000102611
+depth 5 opening B2 bounds -1 1 nodes 478 tt 208 cutoff 0 sec 0.00015617
+depth 5 opening A3 bounds -1 1 nodes 378 tt 276 cutoff 0 sec 0.000157551
+depth 5 opening B3 bounds -1 1 nodes 606 tt 386 cutoff 0 sec 0.000183649
+depth 5 opening C3 bounds -1 1 nodes 760 tt 514 cutoff 0 sec 0.000234575
+depth 5 opening A4 bounds -1 1 nodes 404 tt 582 cutoff 0 sec 0.000145934
+depth 5 opening B4 bounds -1 1 nodes 650 tt 692 cutoff 0 sec 0.00018401
+depth 5 opening C4 bounds -1 1 nodes 812 tt 820 cutoff 0 sec 0.000282014
+depth 5 opening D4 bounds -1 1 nodes 866 tt 948 cutoff 0 sec 0.000265921
+ROOT depth 5 bounds -1 1
+depth 7 opening A1 bounds -1 1 nodes 4976 tt 1856 cutoff 0 sec 0.0016655
+depth 7 opening A2 bounds -1 1 nodes 7890 tt 3306 cutoff 0 sec 0.00247858
+depth 7 opening B2 bounds -1 1 nodes 11400 tt 5430 cutoff 0 sec 0.00366082
+depth 7 opening A3 bounds -1 1 nodes 9858 tt 7256 cutoff 0 sec 0.00301466
+depth 7 opening B3 bounds -1 1 nodes 13950 tt 9904 cutoff 0 sec 0.00419487
+depth 7 opening C3 bounds -1 1 nodes 18092 tt 13446 cutoff 0 sec 0.00533127
+depth 7 opening A4 bounds -1 1 nodes 10398 tt 15396 cutoff 0 sec 0.00327488
+depth 7 opening B4 bounds -1 1 nodes 14634 tt 18278 cutoff 0 sec 0.00474591
+depth 7 opening C4 bounds -1 1 nodes 18616 tt 22024 cutoff 0 sec 0.0060786
+depth 7 opening D4 bounds -1 1 nodes 21118 tt 26354 cutoff 0 sec 0.00629335
+ROOT depth 7 bounds -1 1
+depth 9 opening A1 bounds -1 1 nodes 126346 tt 49692 cutoff 0 sec 0.0436173
+depth 9 opening A2 bounds -1 1 nodes 193594 tt 86212 cutoff 0 sec 0.0836571
+depth 9 opening B2 bounds -1 1 nodes 265344 tt 138280 cutoff 0 sec 0.115183
+depth 9 opening A3 bounds -1 1 nodes 225944 tt 181884 cutoff 0 sec 0.122511
+depth 9 opening B3 bounds -1 1 nodes 289106 tt 240716 cutoff 0 sec 0.146564
+depth 9 opening C3 bounds -1 1 nodes 324182 tt 310594 cutoff 0 sec 0.2088
+depth 9 opening A4 bounds -1 1 nodes 229420 tt 355534 cutoff 0 sec 0.165464
+depth 9 opening B4 bounds -1 1 nodes 285928 tt 415112 cutoff 0 sec 0.154617
+depth 9 opening C4 bounds -1 1 nodes 308088 tt 484184 cutoff 0 sec 0.173694
+depth 9 opening D4 bounds -1 1 nodes 330676 tt 561672 cutoff 0 sec 0.179923
+ROOT depth 9 bounds -1 1
+depth 11 opening A1 bounds -1 1 nodes 2000001 tt 964971 cutoff 1 sec 1.23668
+depth 11 opening A2 bounds -1 1 nodes 2000001 tt 1376043 cutoff 1 sec 1.27672
+depth 11 opening B2 bounds -1 1 nodes 2000001 tt 1808859 cutoff 1 sec 1.28445
+depth 11 opening A3 bounds -1 1 nodes 2000001 tt 2230827 cutoff 1 sec 1.20542
+depth 11 opening B3 bounds -1 1 nodes 2000001 tt 2676159 cutoff 1 sec 1.37157
+depth 11 opening C3 bounds -1 1 nodes 2000001 tt 3139843 cutoff 1 sec 1.46567
+depth 11 opening A4 bounds -1 1 nodes 2000001 tt 3564267 cutoff 1 sec 1.12255
+depth 11 opening B4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.23892
+depth 11 opening C4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.13164
+depth 11 opening D4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.04682
+ROOT depth 11 bounds -1 1
+depth 13 opening A1 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.06477
+depth 13 opening A2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.05946
+depth 13 opening B2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.04434
+depth 13 opening A3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.17588
+depth 13 opening B3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.14168
+depth 13 opening C3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.05182
+depth 13 opening A4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.20577
+depth 13 opening B4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.08941
+depth 13 opening C4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.00875
+depth 13 opening D4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.972406
+ROOT depth 13 bounds -1 1
+depth 15 opening A1 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.995485
+depth 15 opening A2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.995427
+depth 15 opening B2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.994244
+depth 15 opening A3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.0432
+depth 15 opening B3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.05647
+depth 15 opening C3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.983621
+depth 15 opening A4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.01451
+depth 15 opening B4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.01299
+depth 15 opening C4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.06789
+depth 15 opening D4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.01365
+ROOT depth 15 bounds -1 1
+depth 17 opening A1 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.07395
+depth 17 opening A2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.06484
+depth 17 opening B2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.99637
+depth 17 opening A3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.04895
+depth 17 opening B3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.03194
+depth 17 opening C3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.0477
+depth 17 opening A4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.14111
+depth 17 opening B4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.01427
+depth 17 opening C4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.97859
+depth 17 opening D4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.03624
+ROOT depth 17 bounds -1 1
+depth 19 opening A1 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.10652
+depth 19 opening A2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.06667
+depth 19 opening B2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.09174
+depth 19 opening A3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.14028
+depth 19 opening B3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.06052
+depth 19 opening C3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.994346
+depth 19 opening A4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.07165
+depth 19 opening B4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.06046
+depth 19 opening C4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.03329
+depth 19 opening D4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.939686
+ROOT depth 19 bounds -1 1
+depth 21 opening A1 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.05916
+depth 21 opening A2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.07358
+depth 21 opening B2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.988388
+depth 21 opening A3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.01519
+depth 21 opening B3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.982082
+depth 21 opening C3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.934699
+depth 21 opening A4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.10572
+depth 21 opening B4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.943353
+depth 21 opening C4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.00199
+depth 21 opening D4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.00622
+ROOT depth 21 bounds -1 1
+depth 23 opening A1 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.00886
+depth 23 opening A2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.02455
+depth 23 opening B2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.02267
+depth 23 opening A3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.944019
+depth 23 opening B3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.845126
+depth 23 opening C3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.903645
+depth 23 opening A4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.953999
+depth 23 opening B4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.943654
+depth 23 opening C4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.0076
+depth 23 opening D4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.99265
+ROOT depth 23 bounds -1 1
+depth 25 opening A1 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.943346
+depth 25 opening A2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.948522
+depth 25 opening B2 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.960305
+depth 25 opening A3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.988885
+depth 25 opening B3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.862645
+depth 25 opening C3 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.920373
+depth 25 opening A4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.985448
+depth 25 opening B4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.957841
+depth 25 opening C4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 0.969263
+depth 25 opening D4 bounds -1 1 nodes 2000001 tt 4000000 cutoff 1 sec 1.00183
+ROOT depth 25 bounds -1 1
+
+=== seven-full.log ===
+board 7 cap 24 lines 88
+depth 49 opening A1 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 13.35
+depth 49 opening A2 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 11.0686
+depth 49 opening B2 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 11.0565
+depth 49 opening A3 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 10.7915
+depth 49 opening B3 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 9.919
+depth 49 opening C3 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 11.2543
+depth 49 opening A4 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 13.2637
+depth 49 opening B4 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 10.2334
+depth 49 opening C4 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 10.6807
+depth 49 opening D4 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 11.3453
+ROOT depth 49 bounds -1 1
+
+=== seven-conservative.log ===
+board 7 cap 24 lines 88
+depth 49 opening D4 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 13.5593
+depth 49 opening C4 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 11.615
+depth 49 opening B4 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 11.0622
+depth 49 opening A4 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 13.4852
+depth 49 opening C3 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 11.6237
+depth 49 opening B3 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 10.7143
+depth 49 opening A3 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 10.5236
+depth 49 opening B2 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 10.6375
+depth 49 opening A2 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 10.6001
+depth 49 opening A1 bounds -1 1 nodes 30000001 tt 4000000 cutoff 1 sec 11.3617
+ROOT depth 49 bounds -1 1
+
+=== seven-fast-center.log ===
+board 7 cap 24 lines 88
+depth 49 opening D4 bounds 1 1 nodes 74659313 tt 8380573 cutoff 0 sec 21.2789
+ROOT FIRST WIN
+
+=== seven-fast-c3.log ===
+board 7 cap 24 lines 88
+depth 49 opening C3 bounds -1 1 nodes 100000001 tt 8387709 cutoff 1 sec 27.7427
+ROOT depth 49 bounds -1 1
+
+=== seven-independent.log ===
+7 center reply D3 first win 1 cutoff 0 nodes 16028575 sec 3.71554
+7 center reply C3 first win 1 cutoff 0 nodes 2722724 sec 0.642758
+CENTER WIN VERIFIED
